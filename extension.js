@@ -9,7 +9,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
-import { set_padding_setting } from './utils.js';
+import { set_padding_setting, fixNullMonitorForTesting } from './utils.js';
 
 //Addon Imports:
 import {Clock} from './addons/clock.js';
@@ -66,6 +66,7 @@ class GameBar extends PanelMenu.Button {
      */
     _createOverlay() {
         // Get the primary monitor
+        fixNullMonitorForTesting(Main.layoutManager)
         let primaryMonitor = Main.layoutManager.primaryMonitor;
 
         // Create the overlay widget

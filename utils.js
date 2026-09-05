@@ -179,4 +179,27 @@ const celsiusToFahrenheit = (celsius) => {
     return (celsius * 9/5) + 32;
 };
 
-export { getPositionStyle, set_padding_setting, readFile, listDir, findCpuHwmon, findFirstHwmon, getGpuDriver, listGpus, getGpuModel, celsiusToFahrenheit };
+function fixNullMonitorForTesting(layoutManager) {
+    // This is for testing purposes
+    // Check if we are trapped in a nested devkit view without a physical monitor object
+    if (!layoutManager.primaryMonitor) {
+        console.warn("⚠️ Warning: primaryMonitor is null (nested devkit detected). Generating a mock monitor object for extension functionality...");
+
+        // Construct an explicit mock monitor geometry boundary to satisfy your code requirements
+        layoutManager.primaryMonitor = {
+            index: 0,
+            x: 0,
+            y: 0,
+            width: 1280,
+            height: 800
+        };
+
+        // Mirror the setup to the overall layout tree constraints if needed
+        if (layoutManager.monitors.length === 0) {
+            layoutManager.monitors.push(layoutManager.primaryMonitor);
+        }
+    }
+}
+
+
+export { getPositionStyle, set_padding_setting, readFile, listDir, findCpuHwmon, findFirstHwmon, getGpuDriver, listGpus, getGpuModel, celsiusToFahrenheit, fixNullMonitorForTesting };
