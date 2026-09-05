@@ -138,5 +138,11 @@
       <summary>Key</summary>
       <description>key</description>
     </key>
+
+    <key name="screencast-position" type="s">
+      <default>'Bottom Center'</default>
+      <summary>Position for the screencast panel in the overlay</summary>
+      <description>Set the position for the screencast panel in the overlay</description>
+    </key>
   </schema>
 </schemalist>

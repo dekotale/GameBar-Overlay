@@ -484,6 +484,43 @@ export default class Preferences extends ExtensionPreferences {
         });
         gpuGroup.add(gpuRow);
 
+        // Screencast Page
+        const screencastPage = new Adw.PreferencesPage({
+            title: _('Screencast'),
+            icon_name: 'preferences-system-time-symbolic',
+        });
+        window.add(screencastPage);
+
+        const screencastGroup = new Adw.PreferencesGroup({
+            title: _('Screencast Settings'),
+            description: _('Configure the screencast panel'),
+        });
+        screencastPage.add(screencastGroup);
+
+        // Screencast position
+        const screencastPositionValues = [
+            'Top Left', 'Top Center', 'Top Right',
+            'Center Left', 'Center Center', 'Center Right',
+            'Bottom Left', 'Bottom Center', 'Bottom Right'
+        ];
+
+        const screencastPosition = new Adw.ComboRow({
+            title: _('Position'),
+            subtitle: _('Position for the screencast panel in the overlay'),
+            model: new Gtk.StringList({strings: screencastPositionValues}),
+        });
+
+        screencastPosition.set_selected(screencastPositionValues.indexOf(settings.get_string("screencast-position")));
+
+        screencastGroup.add(screencastPosition);
+        settings.bind('screencast-position', screencastPosition, 'selected', Gio.SettingsBindFlags.DEFAULT);
+
+        screencastPosition.connect('notify::selected', () => {
+            const selectedIndex = screencastPosition.selected;
+            const selectedValue = screencastPosition.model.get_string(selectedIndex);
+            settings.set_string('screencast-position', selectedValue);
+        });
+
         // Display a warning if hwdata is missing.
         if (readFile("/usr/share/hwdata/pci.ids") === null) {
             const hwdataRow = new Adw.ActionRow({
