@@ -1,4 +1,5 @@
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
 
 let padding_setting = 50;
 
@@ -152,7 +153,7 @@ const getGpuModel = (drm_id) => {
     if (hwdata === null) {
         return "Unknown (" + getGpuDriver(drm_id) + ")";
     }
-    
+
     let foundVendor = false;
     for (const line of hwdata.split("\n")) {
         if (line.startsWith('#')) continue;
@@ -179,4 +180,69 @@ const celsiusToFahrenheit = (celsius) => {
     return (celsius * 9/5) + 32;
 };
 
-export { getPositionStyle, set_padding_setting, readFile, listDir, findCpuHwmon, findFirstHwmon, getGpuDriver, listGpus, getGpuModel, celsiusToFahrenheit };
+function fixNullMonitorForTesting(layoutManager) {
+    // This is for testing purposes
+    // Check if we are trapped in a nested devkit view without a physical monitor object
+    if (!layoutManager.primaryMonitor) {
+        console.warn("⚠️ Warning: primaryMonitor is null (nested devkit detected). Generating a mock monitor object for extension functionality...");
+
+        // Construct an explicit mock monitor geometry boundary to satisfy your code requirements
+        layoutManager.primaryMonitor = {
+            index: 0,
+            x: 0,
+            y: 0,
+            width: 1280,
+            height: 800
+        };
+
+        // Mirror the setup to the overall layout tree constraints if needed
+        if (layoutManager.monitors.length === 0) {
+            layoutManager.monitors.push(layoutManager.primaryMonitor);
+        }
+    }
+}
+
+
+function resolvePath(userInputPath) {
+    let path = userInputPath.trim();
+
+    // Expand tilde with optional username: ~, ~user, or ~otheruser
+    if (path.startsWith('~')) {
+        const slashIndex = path.indexOf('/');
+        const tildeEnd = slashIndex === -1 ? path.length : slashIndex;
+        const tildeUser = path.slice(1, tildeEnd); // Everything after ~ and before /
+
+        let homeDir;
+        if (tildeUser === '') {
+            // Just ~ -> current user's home
+            homeDir = GLib.get_home_dir();
+        } else {
+            // ~username -> that user's home directory
+            const passwdStruct = GLib.passwd_getpwnam(tildeUser);
+            if (passwdStruct) {
+                homeDir = passwdStruct.pw_dir;
+            } else {
+                // User not found, leave it as-is or log a warning
+                logWarning(`User '${tildeUser}' not found`);
+                return path;
+            }
+        }
+
+        // Reconstruct path with resolved home directory
+        const remainder = slashIndex === -1 ? '' : path.slice(slashIndex);
+        path = GLib.build_filenamev([homeDir, remainder]);
+    }
+
+    // Expand environment variables (handle both $VAR and ${VAR})
+    path = path.replace(/\$\{([^}]+)\}/g, (match, varName) => {
+        return GLib.getenv(varName) || match;
+    });
+    path = path.replace(/\$([A-Za-z_][A-Za-z0-9_]*)/g, (match, varName) => {
+        return GLib.getenv(varName) || match;
+    });
+
+    return path;
+    }
+
+
+export { getPositionStyle, set_padding_setting, readFile, listDir, findCpuHwmon, findFirstHwmon, getGpuDriver, listGpus, getGpuModel, celsiusToFahrenheit, fixNullMonitorForTesting, resolvePath };

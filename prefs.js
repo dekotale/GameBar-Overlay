@@ -151,7 +151,7 @@ export default class Preferences extends ExtensionPreferences {
         const behaviorGroup = new Adw.PreferencesGroup({
             title: _('Behavior'),
             description: _('Configure the behavior of the overlay'),
-        }); 
+        });
         generalPage.add(behaviorGroup);
 
         /*
@@ -183,7 +183,7 @@ export default class Preferences extends ExtensionPreferences {
         const keyBindingGroup = new Adw.PreferencesGroup({
             title: _('Keybinding'),
             description: _('Configure the keybinding of the overlay'),
-        }); 
+        });
         generalPage.add(keyBindingGroup);
 
         //Custom Keyboard keybinding
@@ -193,14 +193,14 @@ export default class Preferences extends ExtensionPreferences {
             'Control',
             'Alt'
         ];
-        
+
         const shortcutCombo = new Adw.ComboRow({
             title: _('First key'),
             model: new Gtk.StringList({strings: shortcutComboValues}),
         });
 
         shortcutCombo.set_selected(shortcutComboValues.indexOf(settings.get_string("toggle-gamebar-1")));
-        
+
         keyBindingGroup.add(shortcutCombo);
         settings.bind('toggle-gamebar-1', shortcutCombo, 'selected', Gio.SettingsBindFlags.DEFAULT);
 
@@ -212,11 +212,11 @@ export default class Preferences extends ExtensionPreferences {
         });
 
         const shortkeysValues = [
-            'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p', 
+            'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p',
             'q', 'r', 's', 't', 'u', 'v', 'w', 'x', 'y', 'z',
             '1', '2', '3', '4', '5', '6', '7', '8', '9', '0',
             'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12',
-            'Escape', 'Tab', 'CapsLock', 'Space', 
+            'Escape', 'Tab', 'CapsLock', 'Space',
             'Enter', 'Backspace', 'Delete', 'Insert', 'Home', 'End', 'PageUp', 'PageDown',
             'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Pause', 'ScrollLock'
         ];
@@ -241,12 +241,12 @@ export default class Preferences extends ExtensionPreferences {
         function updateToggleGameBar() {
             const key1 = settings.get_string('toggle-gamebar-1');
             const key2 = settings.get_string('toggle-gamebar-2');
-        
+
             const newShortcut = [`<${key1}>${key2}`];
-            
+
             settings.set_value('toggle-gamebar', new GLib.Variant('as', newShortcut));
-        }        
- 
+        }
+
         // Clock Addon Page
         const clockPage = new Adw.PreferencesPage({
             title: _('Clock Addon'),
@@ -262,11 +262,11 @@ export default class Preferences extends ExtensionPreferences {
 
         // Clock addon position
         const clockAddonPositionValues = [
-            'Top Left', 'Top Center', 'Top Right', 
-            'Center Left', 'Center Center', 'Center Right', 
+            'Top Left', 'Top Center', 'Top Right',
+            'Center Left', 'Center Center', 'Center Right',
             'Bottom Left', 'Bottom Center', 'Bottom Right'
         ];
- 
+
         const clockAddonPosition = new Adw.ComboRow({
             title: _('Position'),
             subtitle: _('Position for the clock in the overlay'),
@@ -274,7 +274,7 @@ export default class Preferences extends ExtensionPreferences {
         });
 
         clockAddonPosition.set_selected(clockAddonPositionValues.indexOf(settings.get_string("clock-addon-position")));
-        
+
         clockGroup.add(clockAddonPosition);
         settings.bind('clock-addon-position', clockAddonPosition, 'selected', Gio.SettingsBindFlags.DEFAULT);
 
@@ -321,8 +321,8 @@ export default class Preferences extends ExtensionPreferences {
 
         // Sound addon position
         const soundAddonPositionValues = [
-            'Top Left', 'Top Center', 'Top Right', 
-            'Center Left', 'Center Center', 'Center Right', 
+            'Top Left', 'Top Center', 'Top Right',
+            'Center Left', 'Center Center', 'Center Right',
             'Bottom Left', 'Bottom Center', 'Bottom Right'
         ];
         const soundAddonPosition = new Adw.ComboRow({
@@ -405,11 +405,11 @@ export default class Preferences extends ExtensionPreferences {
 
         // CPU addon position
         const cpuAddonPositionValues = [
-            'Top Left', 'Top Center', 'Top Right', 
-            'Center Left', 'Center Center', 'Center Right', 
+            'Top Left', 'Top Center', 'Top Right',
+            'Center Left', 'Center Center', 'Center Right',
             'Bottom Left', 'Bottom Center', 'Bottom Right'
         ];
- 
+
         const cpuAddonPosition = new Adw.ComboRow({
             title: _('Position'),
             subtitle: _('Position for the System Monitor in the overlay'),
@@ -417,7 +417,7 @@ export default class Preferences extends ExtensionPreferences {
         });
 
         cpuAddonPosition.set_selected(cpuAddonPositionValues.indexOf(settings.get_string("cpu-addon-position")));
-        
+
         cpuGroup.add(cpuAddonPosition);
         settings.bind('cpu-addon-position', cpuAddonPosition, 'selected', Gio.SettingsBindFlags.DEFAULT);
 
@@ -443,14 +443,14 @@ export default class Preferences extends ExtensionPreferences {
             const selectedValue = temperatureUnitRow.model.get_string(selectedIndex);
             settings.set_string('cpu-temperature-unit', selectedValue);
         });
-    
+
         // GPU settings
         const gpuGroup = new Adw.PreferencesGroup({
             title: _('GPU Settings'),
             description: _('Configure the GPU monitor'),
         });
         monitorPage.add(gpuGroup);
-        
+
         // Toggle GPU monitoring
         const gpuMonitoringRow = new Adw.SwitchRow({
             title: _('GPU Monitoring'),
@@ -483,6 +483,88 @@ export default class Preferences extends ExtensionPreferences {
             settings.set_string('gpu-device', selectedDevice);
         });
         gpuGroup.add(gpuRow);
+
+        // Screencast Page
+        const screencastPage = new Adw.PreferencesPage({
+            title: _('Screencast'),
+            icon_name: 'media-record-symbolic',
+        });
+        window.add(screencastPage);
+
+        const screencastGroup = new Adw.PreferencesGroup({
+            title: _('Screencast Settings'),
+            description: _('Configure the screencast panel'),
+        });
+        screencastPage.add(screencastGroup);
+
+        // Screencast position
+        const screencastPositionValues = [
+            'Top Left', 'Top Center', 'Top Right',
+            'Center Left', 'Center Center', 'Center Right',
+            'Bottom Left', 'Bottom Center', 'Bottom Right'
+        ];
+
+        const screencastPosition = new Adw.ComboRow({
+            title: _('Position'),
+            subtitle: _('Position for the screencast panel in the overlay'),
+            model: new Gtk.StringList({strings: screencastPositionValues}),
+        });
+
+        screencastPosition.set_selected(screencastPositionValues.indexOf(settings.get_string("screencast-position")));
+
+        screencastGroup.add(screencastPosition);
+        settings.bind('screencast-position', screencastPosition, 'selected', Gio.SettingsBindFlags.DEFAULT);
+
+        screencastPosition.connect('notify::selected', () => {
+            const selectedIndex = screencastPosition.selected;
+            const selectedValue = screencastPosition.model.get_string(selectedIndex);
+            settings.set_string('screencast-position', selectedValue);
+        });
+
+
+        // Screencast Directory
+        const screencastFilepath = new Adw.EntryRow({
+            title: _('Filepath'),
+        });
+        screencastFilepath.set_text(settings.get_string("screencast-filepath"));
+        screencastGroup.add(screencastFilepath);
+        settings.bind('screencast-filepath', screencastFilepath, 'selected', Gio.SettingsBindFlags.DEFAULT);
+        screencastFilepath.connect('changed', (editable) => {
+            settings.set_string('screencast-filepath', editable.text);
+        });
+        const screencastFilepathRevertButton = new Gtk.Button({
+            icon_name: 'edit-undo-symbolic', // Or 'view-refresh-symbolic'
+            valign: Gtk.Align.CENTER
+        });
+        screencastFilepathRevertButton.add_css_class('flat');
+        screencastFilepathRevertButton.connect('clicked', () => {
+            const default_value = settings.get_default_value("screencast-filepath").deepUnpack();
+            screencastFilepath.text = default_value; // Put your default fallback here
+        });
+        screencastFilepath.add_suffix(screencastFilepathRevertButton);
+
+
+        // Screencast Filename Template
+        const screencastFilename = new Adw.EntryRow({
+            title: _('Filename Template'),
+        });
+        screencastFilename.set_text(settings.get_string("screencast-filename-template"));
+        screencastGroup.add(screencastFilename);
+        settings.bind('screencast-filename-template', screencastFilename, 'selected', Gio.SettingsBindFlags.DEFAULT);
+        screencastFilename.connect('changed', (editable) => {
+            settings.set_string('screencast-filename-template', editable.text);
+        });
+        const screencastFilenameRevertButton = new Gtk.Button({
+            icon_name: 'edit-undo-symbolic', // Or 'view-refresh-symbolic'
+            valign: Gtk.Align.CENTER
+        });
+        screencastFilenameRevertButton.add_css_class('flat');
+        screencastFilenameRevertButton.connect('clicked', () => {
+            const default_value = settings.get_default_value("screencast-filename-template").deepUnpack();
+            screencastFilename.text = default_value; // Put your default fallback here
+        });
+        screencastFilename.add_suffix(screencastFilenameRevertButton);
+
 
         // Display a warning if hwdata is missing.
         if (readFile("/usr/share/hwdata/pci.ids") === null) {

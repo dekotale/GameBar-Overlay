@@ -9,13 +9,15 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as Config from 'resource:///org/gnome/shell/misc/config.js';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
-import { set_padding_setting } from './utils.js';
+import { set_padding_setting, fixNullMonitorForTesting } from './utils.js';
 
 //Addon Imports:
 import {Clock} from './addons/clock.js';
 import {CloseButton} from './addons/closeButton.js';
 import {SoundControls} from './addons/soundControls.js';
 import {SystemMonitor} from './addons/systemMonitor.js';
+import {Screencast} from './addons/screencast.js';
+import { notify } from './test.js';
 //TODO:: screenshot addon
 //TODO:: weather addon
 //TODO:: battery addon
@@ -34,7 +36,8 @@ class GameBar extends PanelMenu.Button {
      * This constructor is called when a new instance of the class is created.
      * It initializes the properties and calls the necessary methods to set up the GameBar panel button.
      */
-    _init() {
+    _init(extension_path) {
+        this.extension_path = extension_path;
         // Call the parent class's _init method to initialize the instance
         super._init(0.0, 'GameBar');
 
@@ -66,6 +69,7 @@ class GameBar extends PanelMenu.Button {
      */
     _createOverlay() {
         // Get the primary monitor
+        fixNullMonitorForTesting(Main.layoutManager)
         let primaryMonitor = Main.layoutManager.primaryMonitor;
 
         // Create the overlay widget
@@ -85,6 +89,7 @@ class GameBar extends PanelMenu.Button {
         // Create instances of addons and pass the overlay widget and the primary monitor
         this._clock = new Clock(this._overlay, primaryMonitor); // Clock addon
         this._closeButton = new CloseButton(this._overlay, primaryMonitor, this._toggleOverlay.bind(this)); // Close button addon
+        this._screencast = new Screencast(this._overlay, primaryMonitor, this.extension_path); // Clock addon
         this._soundControls = new SoundControls(this._overlay, primaryMonitor); // Sound controls addon
         this._systemMonitor = new SystemMonitor(this._overlay, primaryMonitor); // System Monitor stats addon
 
@@ -100,7 +105,7 @@ class GameBar extends PanelMenu.Button {
         // Connect to 'key-press-event' signal to close the overlay when ESC key is clicked
         this._keyPressId = this._overlay.connect('key-press-event', (actor, event) => {
             if (this._overlay.visible && event.get_key_symbol() === Clutter.KEY_Escape) {
-                this._toggleOverlay(); 
+                this._toggleOverlay();
             }
         });
     }
@@ -331,6 +336,7 @@ class GameBar extends PanelMenu.Button {
         this._clock._updateSettings(settings);
         this._soundControls._updateSettings(settings);
         this._closeButton._updateSettings(settings);
+        this._screencast._updateSettings(settings);
         this._systemMonitor._updateSettings(settings);
         set_padding_setting(settings.get_int('overlay-padding'));
         this._enterAnimation = settings.get_string('enter-animation');
@@ -359,6 +365,8 @@ class GameBar extends PanelMenu.Button {
         this._closeButton = null;
         this._soundControls?.destroy();
         this._soundControls = null;
+        this._screencast?.destroy();
+        this._screencast = null;
         this._systemMonitor?.destroy();
         this._systemMonitor = null;
 
@@ -397,7 +405,7 @@ export default class GameBarExtension extends Extension {
         this._settings = this.getSettings('org.gnome.shell.extensions.gamebar-overlay');
 
         // Create a new instance of the GameBar class
-        this._gamebar = new GameBar();
+        this._gamebar = new GameBar(this.metadata.path);
 
         // Add the GameBar panel button to the status area
         Main.panel.addToStatusArea(this.uuid, this._gamebar);

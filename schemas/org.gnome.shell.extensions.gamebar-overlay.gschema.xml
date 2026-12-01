@@ -138,5 +138,37 @@
       <summary>Key</summary>
       <description>key</description>
     </key>
+
+    <key name="screencast-position" type="s">
+      <default>'Bottom Center'</default>
+      <summary>Position for the screencast panel in the overlay</summary>
+      <description>Set the position for the screencast panel in the overlay</description>
+    </key>
+
+    <key name="screencast-filepath" type="s">
+      <default>'~/Videos/GameBar'</default>
+      <summary>The directory , where the recorded videos vill be saved.</summary>
+      <description>
+        Set the direcotry, where the recorded videos will be saved. Allows environment variables and tilde expansion.
+        A relative path will use $XDG_VIDEOS_DIR as its base path.
+        If it doesn't exist, it uses the user's home direcotry as its base path.
+        Some examplse:
+        Videos -> /home/user/Videos
+        $HOME/Videos ->  /home/user/Videos
+        ~/Videos -> /home/user/Videos
+        ~other/Videos -> /home/other/Videos
+        /home/user/Videos -> /home/user/Videos
+        /opt/Videos -> /opt/Videos
+      </description>
+    </key>
+
+    <key name="screencast-filename-template" type="s">
+      <default>'GameBar_%d_%t'</default>
+      <summary>The filename template for the recorded videos..</summary>
+      <description>
+        Set the filename template used for the recorded videos.
+        Use %d for the current date and %t for the current time.
+      </description>
+    </key>
   </schema>
 </schemalist>
