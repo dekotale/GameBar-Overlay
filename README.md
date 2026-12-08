@@ -33,7 +33,7 @@ Open the Overlay by clicking the top-bar button or by pressing `Super + G`
 - [x] Make configuration of the extension
 - [x] CPU usage and temperature addon
 - [x] GPU usage and temperature addon
-- [ ] Screenshot addon
+- [x] Screenshot/Record addon
 - [ ] Weather addon
 - [ ] Battery addon
 - [ ] Brightness addon
