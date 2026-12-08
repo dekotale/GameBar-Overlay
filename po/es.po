@@ -3,13 +3,12 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2025-03-22 22:58+0100\n"
-"PO-Revision-Date: 2025-03-22 23:21+0100\n"
+"PO-Revision-Date: 2026-12-08 19:30+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: es\n"
@@ -201,3 +200,187 @@ msgstr "Falta GTop, instala 'libgtop' para ver la temperatura"
 #: addons/cpu.js:189
 msgid "Temperature sensor not found"
 msgstr "Sensor de temperatura no encontrado"
+
+#: prefs.js
+msgid "Capture"
+msgstr "Captura"
+
+#: prefs.js
+msgid "Capture Panel"
+msgstr "Panel de captura"
+
+#: prefs.js
+msgid "Configure position and target monitor for recording and screenshots"
+msgstr "Configura la posición y el monitor objetivo para grabaciones y capturas"
+
+#: prefs.js
+msgid "Position for the capture panel in the overlay"
+msgstr "Posición del panel de captura en el overlay"
+
+#: prefs.js
+msgid "Monitor where overlay opens"
+msgstr "Monitor donde se abre el overlay"
+
+#: prefs.js
+msgid "Primary monitor"
+msgstr "Monitor principal"
+
+#: prefs.js
+msgid "Monitor"
+msgstr "Monitor"
+
+#: prefs.js
+msgid "Disconnected"
+msgstr "Desconectado"
+
+#: prefs.js
+msgid "Target Monitor"
+msgstr "Monitor objetivo"
+
+#: prefs.js
+msgid "Single monitor to record or capture (never all monitors)"
+msgstr "Monitor único a grabar o capturar (nunca todos)"
+
+#: prefs.js
+msgid "Choose folder"
+msgstr "Elegir carpeta"
+
+#: prefs.js
+msgid "Select Directory"
+msgstr "Seleccionar carpeta"
+
+#: prefs.js
+msgid "Reset to default"
+msgstr "Restablecer valor por defecto"
+
+#: prefs.js
+msgid "Screencast"
+msgstr "Grabación de pantalla"
+
+#: prefs.js
+msgid "Configure screen recording behavior and audio capture"
+msgstr "Configura el comportamiento de la grabación y la captura de audio"
+
+#: prefs.js
+msgid "Enable Screencast Button"
+msgstr "Activar botón de grabación"
+
+#: prefs.js
+msgid "Show the screen recording button in the overlay"
+msgstr "Muestra el botón de grabación de pantalla en el overlay"
+
+#: prefs.js
+msgid "Hide Overlay on Record"
+msgstr "Ocultar overlay al grabar"
+
+#: prefs.js
+msgid "Immediately hide the overlay when starting a screen recording"
+msgstr "Oculta el overlay inmediatamente al iniciar una grabación"
+
+#: prefs.js
+msgid "Record System Audio"
+msgstr "Grabar audio del sistema"
+
+#: prefs.js
+msgid "Include desktop audio output in screencast recordings"
+msgstr "Incluye el audio del escritorio en las grabaciones"
+
+#: prefs.js
+msgid "Record Microphone"
+msgstr "Grabar micrófono"
+
+#: prefs.js
+msgid "Include microphone input in screencast recordings"
+msgstr "Incluye la entrada del micrófono en las grabaciones"
+
+#: prefs.js
+msgid "Default (GNOME)"
+msgstr "Predeterminado (GNOME)"
+
+#: prefs.js
+msgid "Microphone"
+msgstr "Micrófono"
+
+#: prefs.js
+msgid "Select which microphone to record"
+msgstr "Selecciona el micrófono a grabar"
+
+#: prefs.js
+msgid "Show Cursor"
+msgstr "Mostrar cursor"
+
+#: prefs.js
+msgid "Include the mouse cursor in screencast recordings"
+msgstr "Incluye el cursor del ratón en las grabaciones"
+
+#: prefs.js
+msgid "Framerate"
+msgstr "Fotogramas por segundo"
+
+#: prefs.js
+msgid "Target frames per second for screen recordings"
+msgstr "Fotogramas por segundo objetivo para las grabaciones"
+
+#: prefs.js
+msgid "Show Notification"
+msgstr "Mostrar notificación"
+
+#: prefs.js
+msgid "Show a native GNOME notification when recording finishes"
+msgstr "Muestra una notificación nativa de GNOME al finalizar la grabación"
+
+#: prefs.js
+msgid "Save Directory (empty = system Screencasts folder)"
+msgstr "Carpeta de destino (vacío = carpeta de grabaciones del sistema)"
+
+#: prefs.js
+msgid "Filename Template"
+msgstr "Plantilla de nombre de archivo"
+
+#: prefs.js
+msgid "Quick Screenshot"
+msgstr "Captura rápida"
+
+#: prefs.js
+msgid "Configure quick screenshot button behavior"
+msgstr "Configura el comportamiento del botón de captura rápida"
+
+#: prefs.js
+msgid "Enable Screenshot Button"
+msgstr "Activar botón de captura"
+
+#: prefs.js
+msgid "Show the quick screenshot button in the overlay"
+msgstr "Muestra el botón de captura rápida en el overlay"
+
+#: prefs.js
+msgid "Screen Flash"
+msgstr "Destello de pantalla"
+
+#: prefs.js
+msgid "Flash the captured monitor when taking a screenshot"
+msgstr "Ilumina el monitor capturado al tomar una captura"
+
+#: prefs.js
+msgid "Shutter Sound"
+msgstr "Sonido de obturador"
+
+#: prefs.js
+msgid "Play a camera shutter sound when taking a screenshot"
+msgstr "Reproduce un sonido de cámara al tomar una captura"
+
+#: prefs.js
+msgid "Show a native GNOME notification when screenshot is saved"
+msgstr "Muestra una notificación nativa de GNOME al guardar la captura"
+
+#: prefs.js
+msgid "Save Directory (empty = system Screenshots folder)"
+msgstr "Carpeta de destino (vacío = carpeta de capturas del sistema)"
+
+#: addons/screencast.js
+msgid "Screenshot taken"
+msgstr "Captura realizada"
+
+#: addons/screencast.js
+msgid "Click here to view the screenshot."
+msgstr "Pulse aquí para ver la captura."
