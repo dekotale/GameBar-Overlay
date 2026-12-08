@@ -1,5 +1,8 @@
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
+import Gettext from 'gettext';
+
+const shellGettext = Gettext.domain('gnome-shell').gettext.bind(Gettext.domain('gnome-shell'));
 
 let padding_setting = 50;
 
@@ -180,60 +183,22 @@ const celsiusToFahrenheit = (celsius) => {
     return (celsius * 9/5) + 32;
 };
 
-function fixNullMonitorForTesting(layoutManager) {
-    // This is for testing purposes
-    // Check if we are trapped in a nested devkit view without a physical monitor object
-    if (!layoutManager.primaryMonitor) {
-        console.warn("⚠️ Warning: primaryMonitor is null (nested devkit detected). Generating a mock monitor object for extension functionality...");
-
-        // Construct an explicit mock monitor geometry boundary to satisfy your code requirements
-        layoutManager.primaryMonitor = {
-            index: 0,
-            x: 0,
-            y: 0,
-            width: 1280,
-            height: 800
-        };
-
-        // Mirror the setup to the overall layout tree constraints if needed
-        if (layoutManager.monitors.length === 0) {
-            layoutManager.monitors.push(layoutManager.primaryMonitor);
-        }
+const getDefaultMediaDir = (type = 'screencast') => {
+    if (type === 'screenshot') {
+        const picturesDir = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES) || GLib.get_home_dir();
+        return GLib.build_filenamev([picturesDir, shellGettext('Screenshots')]);
     }
-}
+    const videosDir = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_VIDEOS) || GLib.get_home_dir();
+    return GLib.build_filenamev([videosDir, shellGettext('Screencasts')]);
+};
 
+const resolvePath = (userInputPath, defaultType = 'screencast') => {
+    let path = userInputPath ? userInputPath.trim() : '';
 
-function resolvePath(userInputPath) {
-    let path = userInputPath.trim();
-
-    // Expand tilde with optional username: ~, ~user, or ~otheruser
-    if (path.startsWith('~')) {
-        const slashIndex = path.indexOf('/');
-        const tildeEnd = slashIndex === -1 ? path.length : slashIndex;
-        const tildeUser = path.slice(1, tildeEnd); // Everything after ~ and before /
-
-        let homeDir;
-        if (tildeUser === '') {
-            // Just ~ -> current user's home
-            homeDir = GLib.get_home_dir();
-        } else {
-            // ~username -> that user's home directory
-            const passwdStruct = GLib.passwd_getpwnam(tildeUser);
-            if (passwdStruct) {
-                homeDir = passwdStruct.pw_dir;
-            } else {
-                // User not found, leave it as-is or log a warning
-                logWarning(`User '${tildeUser}' not found`);
-                return path;
-            }
-        }
-
-        // Reconstruct path with resolved home directory
-        const remainder = slashIndex === -1 ? '' : path.slice(slashIndex);
-        path = GLib.build_filenamev([homeDir, remainder]);
+    if (!path) {
+        return getDefaultMediaDir(defaultType);
     }
 
-    // Expand environment variables (handle both $VAR and ${VAR})
     path = path.replace(/\$\{([^}]+)\}/g, (match, varName) => {
         return GLib.getenv(varName) || match;
     });
@@ -241,8 +206,41 @@ function resolvePath(userInputPath) {
         return GLib.getenv(varName) || match;
     });
 
-    return path;
+    if (path === '~') {
+        path = GLib.get_home_dir();
+    } else if (path.startsWith('~/')) {
+        path = GLib.build_filenamev([GLib.get_home_dir(), path.slice(2)]);
+    } else if (!GLib.path_is_absolute(path)) {
+        const specialDir = defaultType === 'screenshot'
+            ? GLib.UserDirectory.DIRECTORY_PICTURES
+            : GLib.UserDirectory.DIRECTORY_VIDEOS;
+        const baseDir = GLib.get_user_special_dir(specialDir) || GLib.get_home_dir();
+        path = GLib.build_filenamev([baseDir, path]);
     }
 
+    return path;
+};
 
-export { getPositionStyle, set_padding_setting, readFile, listDir, findCpuHwmon, findFirstHwmon, getGpuDriver, listGpus, getGpuModel, celsiusToFahrenheit, fixNullMonitorForTesting, resolvePath };
+const expandFilenameTemplate = (template, dateTime = GLib.DateTime.new_now_local()) => {
+    const raw = template ? template.trim() : '';
+    const base = raw || 'GameBar_%d_%t';
+    const dateStr = dateTime.format('%Y-%m-%d');
+    const timeStr = dateTime.format('%H-%M-%S');
+    return base.replace(/%d/g, dateStr).replace(/%t/g, timeStr);
+};
+
+export {
+    getPositionStyle,
+    set_padding_setting,
+    readFile,
+    listDir,
+    findCpuHwmon,
+    findFirstHwmon,
+    getGpuDriver,
+    listGpus,
+    getGpuModel,
+    celsiusToFahrenheit,
+    getDefaultMediaDir,
+    resolvePath,
+    expandFilenameTemplate,
+};

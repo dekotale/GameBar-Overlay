@@ -5,11 +5,16 @@ import Gdk from 'gi://Gdk';
 import GLib from 'gi://GLib';
 
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
-import { listGpus, getGpuModel, readFile } from './utils.js';
+import { listGpus, getGpuModel, readFile, resolvePath } from './utils.js';
 
 export default class Preferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings('org.gnome.shell.extensions.gamebar-overlay');
+        const prefsCancellable = new Gio.Cancellable();
+        window.connect('close-request', () => {
+            prefsCancellable.cancel();
+            return false;
+        });
 
         // General Page
         const generalPage = new Adw.PreferencesPage({
@@ -484,88 +489,6 @@ export default class Preferences extends ExtensionPreferences {
         });
         gpuGroup.add(gpuRow);
 
-        // Screencast Page
-        const screencastPage = new Adw.PreferencesPage({
-            title: _('Screencast'),
-            icon_name: 'media-record-symbolic',
-        });
-        window.add(screencastPage);
-
-        const screencastGroup = new Adw.PreferencesGroup({
-            title: _('Screencast Settings'),
-            description: _('Configure the screencast panel'),
-        });
-        screencastPage.add(screencastGroup);
-
-        // Screencast position
-        const screencastPositionValues = [
-            'Top Left', 'Top Center', 'Top Right',
-            'Center Left', 'Center Center', 'Center Right',
-            'Bottom Left', 'Bottom Center', 'Bottom Right'
-        ];
-
-        const screencastPosition = new Adw.ComboRow({
-            title: _('Position'),
-            subtitle: _('Position for the screencast panel in the overlay'),
-            model: new Gtk.StringList({strings: screencastPositionValues}),
-        });
-
-        screencastPosition.set_selected(screencastPositionValues.indexOf(settings.get_string("screencast-position")));
-
-        screencastGroup.add(screencastPosition);
-        settings.bind('screencast-position', screencastPosition, 'selected', Gio.SettingsBindFlags.DEFAULT);
-
-        screencastPosition.connect('notify::selected', () => {
-            const selectedIndex = screencastPosition.selected;
-            const selectedValue = screencastPosition.model.get_string(selectedIndex);
-            settings.set_string('screencast-position', selectedValue);
-        });
-
-
-        // Screencast Directory
-        const screencastFilepath = new Adw.EntryRow({
-            title: _('Filepath'),
-        });
-        screencastFilepath.set_text(settings.get_string("screencast-filepath"));
-        screencastGroup.add(screencastFilepath);
-        settings.bind('screencast-filepath', screencastFilepath, 'selected', Gio.SettingsBindFlags.DEFAULT);
-        screencastFilepath.connect('changed', (editable) => {
-            settings.set_string('screencast-filepath', editable.text);
-        });
-        const screencastFilepathRevertButton = new Gtk.Button({
-            icon_name: 'edit-undo-symbolic', // Or 'view-refresh-symbolic'
-            valign: Gtk.Align.CENTER
-        });
-        screencastFilepathRevertButton.add_css_class('flat');
-        screencastFilepathRevertButton.connect('clicked', () => {
-            const default_value = settings.get_default_value("screencast-filepath").deepUnpack();
-            screencastFilepath.text = default_value; // Put your default fallback here
-        });
-        screencastFilepath.add_suffix(screencastFilepathRevertButton);
-
-
-        // Screencast Filename Template
-        const screencastFilename = new Adw.EntryRow({
-            title: _('Filename Template'),
-        });
-        screencastFilename.set_text(settings.get_string("screencast-filename-template"));
-        screencastGroup.add(screencastFilename);
-        settings.bind('screencast-filename-template', screencastFilename, 'selected', Gio.SettingsBindFlags.DEFAULT);
-        screencastFilename.connect('changed', (editable) => {
-            settings.set_string('screencast-filename-template', editable.text);
-        });
-        const screencastFilenameRevertButton = new Gtk.Button({
-            icon_name: 'edit-undo-symbolic', // Or 'view-refresh-symbolic'
-            valign: Gtk.Align.CENTER
-        });
-        screencastFilenameRevertButton.add_css_class('flat');
-        screencastFilenameRevertButton.connect('clicked', () => {
-            const default_value = settings.get_default_value("screencast-filename-template").deepUnpack();
-            screencastFilename.text = default_value; // Put your default fallback here
-        });
-        screencastFilename.add_suffix(screencastFilenameRevertButton);
-
-
         // Display a warning if hwdata is missing.
         if (readFile("/usr/share/hwdata/pci.ids") === null) {
             const hwdataRow = new Adw.ActionRow({
@@ -579,5 +502,408 @@ export default class Preferences extends ExtensionPreferences {
             hwdataRow.add_prefix(box)
             gpuGroup.add(hwdataRow);
         }
+
+        // Capture (Screencast & Quick Screenshot) Page
+        const capturePage = new Adw.PreferencesPage({
+            title: _('Capture'),
+            icon_name: 'media-record-symbolic',
+        });
+        window.add(capturePage);
+
+        const captureGeneralGroup = new Adw.PreferencesGroup({
+            title: _('Capture Panel'),
+            description: _('Configure position and target monitor for recording and screenshots'),
+        });
+        capturePage.add(captureGeneralGroup);
+
+        const screencastPositionValues = [
+            'Top Left', 'Top Center', 'Top Right',
+            'Center Left', 'Center Center', 'Center Right',
+            'Bottom Left', 'Bottom Center', 'Bottom Right',
+        ];
+        const screencastPosition = new Adw.ComboRow({
+            title: _('Position'),
+            subtitle: _('Position for the capture panel in the overlay'),
+            model: new Gtk.StringList({ strings: screencastPositionValues }),
+        });
+        const screencastPositionIndex = screencastPositionValues.indexOf(settings.get_string('screencast-position'));
+        screencastPosition.set_selected(screencastPositionIndex >= 0 ? screencastPositionIndex : 7);
+        captureGeneralGroup.add(screencastPosition);
+        screencastPosition.connect('notify::selected', () => {
+            const selectedValue = screencastPosition.model.get_string(screencastPosition.selected);
+            settings.set_string('screencast-position', selectedValue);
+        });
+
+        // Target monitor selector
+        const monitorOptions = [
+            { id: 'overlay', label: _('Monitor where overlay opens') },
+            { id: 'primary', label: _('Primary monitor') },
+        ];
+        const gdkDisplay = Gdk.Display.get_default();
+        const gdkMonitors = gdkDisplay ? gdkDisplay.get_monitors() : null;
+        if (gdkMonitors) {
+            const count = gdkMonitors.get_n_items();
+            for (let i = 0; i < count; i++) {
+                const mon = gdkMonitors.get_item(i);
+                const connector = mon.get_connector();
+                const model = mon.get_model();
+                const geom = mon.get_geometry();
+                const id = connector ? `connector:${connector}` : `index:${i}`;
+                const nameParts = [model, connector].filter(Boolean);
+                const label = nameParts.length > 0
+                    ? `${nameParts.join(' - ')} (${geom.width}×${geom.height})`
+                    : `${_('Monitor')} ${i + 1} (${geom.width}×${geom.height})`;
+                monitorOptions.push({ id, label });
+            }
+        }
+
+        const currentMonitor = settings.get_string('capture-monitor');
+        if (!monitorOptions.some(opt => opt.id === currentMonitor)) {
+            const displayId = currentMonitor.replace(/^(connector|index):/, '');
+            monitorOptions.push({
+                id: currentMonitor,
+                label: `${displayId} (${_('Disconnected')})`,
+            });
+        }
+
+        const captureMonitorRow = new Adw.ComboRow({
+            title: _('Target Monitor'),
+            subtitle: _('Single monitor to record or capture (never all monitors)'),
+            model: new Gtk.StringList({ strings: monitorOptions.map(opt => opt.label) }),
+        });
+        const monitorSelectedIdx = monitorOptions.findIndex(opt => opt.id === currentMonitor);
+        captureMonitorRow.set_selected(monitorSelectedIdx >= 0 ? monitorSelectedIdx : 0);
+        captureGeneralGroup.add(captureMonitorRow);
+        captureMonitorRow.connect('notify::selected', () => {
+            const selectedOption = monitorOptions[captureMonitorRow.selected];
+            if (selectedOption) {
+                settings.set_string('capture-monitor', selectedOption.id);
+            }
+        });
+
+        const addFolderChooserAndReset = (entryRow, key, defaultType) => {
+            const browseButton = new Gtk.Button({
+                icon_name: 'document-open-symbolic',
+                valign: Gtk.Align.CENTER,
+                tooltip_text: _('Choose folder'),
+            });
+            browseButton.add_css_class('flat');
+            browseButton.connect('clicked', () => {
+                const dialog = new Gtk.FileDialog({
+                    title: _('Select Directory'),
+                    modal: true,
+                });
+                const initialPath = resolvePath(settings.get_string(key), defaultType);
+                if (initialPath) {
+                    dialog.set_initial_folder(Gio.File.new_for_path(initialPath));
+                }
+                dialog.select_folder(window, null, (dlg, result) => {
+                    try {
+                        const folder = dlg.select_folder_finish(result);
+                        const path = folder?.get_path();
+                        if (path) {
+                            settings.set_string(key, path);
+                        }
+                    } catch (e) {
+                        if (!e.matches(Gtk.DialogError, Gtk.DialogError.DISMISSED)) {
+                            console.error('Failed to select folder:', e);
+                        }
+                    }
+                });
+            });
+            entryRow.add_suffix(browseButton);
+
+            const revertButton = new Gtk.Button({
+                icon_name: 'edit-undo-symbolic',
+                valign: Gtk.Align.CENTER,
+                tooltip_text: _('Reset to default'),
+            });
+            revertButton.add_css_class('flat');
+            revertButton.connect('clicked', () => {
+                const defaultValue = settings.get_default_value(key).deepUnpack();
+                settings.set_string(key, defaultValue);
+            });
+            entryRow.add_suffix(revertButton);
+        };
+
+        const runPactl = (args) => {
+            return new Promise((resolve) => {
+                if (!GLib.find_program_in_path('pactl')) {
+                    resolve(null);
+                    return;
+                }
+                try {
+                    const sub = new Gio.Subprocess({
+                        argv: ['pactl', ...args],
+                        flags: Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_PIPE,
+                    });
+                    sub.init(prefsCancellable);
+                    sub.communicate_utf8_async(null, prefsCancellable, (proc, res) => {
+                        try {
+                            const [, stdout] = proc.communicate_utf8_finish(res);
+                            resolve(proc.get_successful() ? stdout : null);
+                        } catch (_e) {
+                            resolve(null);
+                        }
+                    });
+                } catch (_e) {
+                    resolve(null);
+                }
+            });
+        };
+
+        const listMicrophones = async () => {
+            let defaultSource = await runPactl(['get-default-source']);
+            defaultSource = defaultSource ? defaultSource.trim() : '';
+
+            const jsonOut = await runPactl(['-f', 'json', 'list', 'sources']);
+            if (jsonOut) {
+                try {
+                    const parsed = JSON.parse(jsonOut);
+                    const mics = parsed
+                        .filter(src => {
+                            if (!src?.name) return false;
+                            if (src.name.endsWith('.monitor')) return false;
+                            if (src.properties?.['device.class'] === 'monitor') return false;
+                            if (src.monitor_source && src.monitor_source !== 'n/a') return false;
+                            return true;
+                        })
+                        .map(src => ({
+                            name: src.name,
+                            description: src.description || src.properties?.['node.description'] || src.name,
+                        }));
+                    return { mics, defaultSource };
+                } catch (_e) {
+                    // Fallback to text parsing below
+                }
+            }
+
+            const textOut = await runPactl(['list', 'sources']);
+            if (!textOut) {
+                return { mics: [], defaultSource };
+            }
+
+            const mics = [];
+            for (const block of textOut.split(/^Source #\d+/m)) {
+                const nameMatch = block.match(/^\s*Name:\s*(.+)$/m);
+                if (!nameMatch) continue;
+                const name = nameMatch[1].trim();
+                const monMatch = block.match(/^\s*Monitor of Sink:\s*(.+)$/m);
+                const monitorOf = monMatch ? monMatch[1].trim() : '';
+                if (name.endsWith('.monitor') || (monitorOf && monitorOf !== 'n/a')) {
+                    continue;
+                }
+                const descMatch = block.match(/^\s*Description:\s*(.+)$/m);
+                mics.push({
+                    name,
+                    description: descMatch ? descMatch[1].trim() : name,
+                });
+            }
+            return { mics, defaultSource };
+        };
+
+        // Screencast Group
+        const screencastGroup = new Adw.PreferencesGroup({
+            title: _('Screencast'),
+            description: _('Configure screen recording behavior and audio capture'),
+        });
+        capturePage.add(screencastGroup);
+
+        const screencastEnabledRow = new Adw.SwitchRow({
+            title: _('Enable Screencast Button'),
+            subtitle: _('Show the screen recording button in the overlay'),
+        });
+        screencastGroup.add(screencastEnabledRow);
+        settings.bind('screencast-enabled', screencastEnabledRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
+        const screencastHideOverlayRow = new Adw.SwitchRow({
+            title: _('Hide Overlay on Record'),
+            subtitle: _('Immediately hide the overlay when starting a screen recording'),
+        });
+        screencastGroup.add(screencastHideOverlayRow);
+        settings.bind('screencast-hide-overlay', screencastHideOverlayRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
+        const recordSystemAudioRow = new Adw.SwitchRow({
+            title: _('Record System Audio'),
+            subtitle: _('Include desktop audio output in screencast recordings'),
+        });
+        screencastGroup.add(recordSystemAudioRow);
+        settings.bind('screencast-record-system-audio', recordSystemAudioRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
+        const recordMicrophoneRow = new Adw.SwitchRow({
+            title: _('Record Microphone'),
+            subtitle: _('Include microphone input in screencast recordings'),
+        });
+        screencastGroup.add(recordMicrophoneRow);
+        settings.bind('screencast-record-microphone', recordMicrophoneRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
+        const savedMic = settings.get_string('screencast-microphone-device');
+        let micOptions = [{ name: '', label: _('Default (GNOME)') }];
+        if (savedMic) {
+            micOptions.push({ name: savedMic, label: savedMic });
+        }
+
+        const microphoneDeviceRow = new Adw.ComboRow({
+            title: _('Microphone'),
+            subtitle: _('Select which microphone to record'),
+            model: new Gtk.StringList({ strings: micOptions.map(opt => opt.label) }),
+        });
+        microphoneDeviceRow.set_selected(savedMic ? 1 : 0);
+        screencastGroup.add(microphoneDeviceRow);
+        settings.bind('screencast-record-microphone', microphoneDeviceRow, 'sensitive', Gio.SettingsBindFlags.GET);
+
+        let updatingMicModel = false;
+        microphoneDeviceRow.connect('notify::selected', () => {
+            if (updatingMicModel) {
+                return;
+            }
+            const selectedOption = micOptions[microphoneDeviceRow.selected];
+            if (selectedOption) {
+                settings.set_string('screencast-microphone-device', selectedOption.name);
+            }
+        });
+
+        listMicrophones().then(({ mics, defaultSource }) => {
+            if (prefsCancellable.is_cancelled()) {
+                return;
+            }
+            const currentSavedMic = settings.get_string('screencast-microphone-device');
+            const defaultInfo = mics.find(m => m.name === defaultSource);
+            const defaultLabel = defaultInfo
+                ? `${_('Default (GNOME)')}: ${defaultInfo.description}`
+                : _('Default (GNOME)');
+
+            const nextOptions = [{ name: '', label: defaultLabel }];
+            for (const mic of mics) {
+                nextOptions.push({ name: mic.name, label: mic.description });
+            }
+            if (currentSavedMic && !nextOptions.some(opt => opt.name === currentSavedMic)) {
+                nextOptions.push({
+                    name: currentSavedMic,
+                    label: `${currentSavedMic} (${_('Disconnected')})`,
+                });
+            }
+
+            updatingMicModel = true;
+            micOptions = nextOptions;
+            microphoneDeviceRow.model = new Gtk.StringList({
+                strings: micOptions.map(opt => opt.label),
+            });
+            const selectedIdx = micOptions.findIndex(opt => opt.name === currentSavedMic);
+            microphoneDeviceRow.set_selected(selectedIdx >= 0 ? selectedIdx : 0);
+            updatingMicModel = false;
+        });
+
+        const screencastDrawCursorRow = new Adw.SwitchRow({
+            title: _('Show Cursor'),
+            subtitle: _('Include the mouse cursor in screencast recordings'),
+        });
+        screencastGroup.add(screencastDrawCursorRow);
+        settings.bind('screencast-draw-cursor', screencastDrawCursorRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
+        const screencastFramerateRow = new Adw.SpinRow({
+            title: _('Framerate'),
+            subtitle: _('Target frames per second for screen recordings'),
+            adjustment: new Gtk.Adjustment({
+                lower: 15,
+                upper: 60,
+                step_increment: 5,
+                page_increment: 15,
+            }),
+        });
+        screencastGroup.add(screencastFramerateRow);
+        settings.bind('screencast-framerate', screencastFramerateRow, 'value', Gio.SettingsBindFlags.DEFAULT);
+
+        const screencastNotifyRow = new Adw.SwitchRow({
+            title: _('Show Notification'),
+            subtitle: _('Show a native GNOME notification when recording finishes'),
+        });
+        screencastGroup.add(screencastNotifyRow);
+        settings.bind('screencast-notify', screencastNotifyRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
+        const screencastFilepath = new Adw.EntryRow({
+            title: _('Save Directory (empty = system Screencasts folder)'),
+        });
+        screencastGroup.add(screencastFilepath);
+        settings.bind('screencast-filepath', screencastFilepath, 'text', Gio.SettingsBindFlags.DEFAULT);
+        addFolderChooserAndReset(screencastFilepath, 'screencast-filepath', 'screencast');
+
+        const screencastFilename = new Adw.EntryRow({
+            title: _('Filename Template'),
+        });
+        screencastGroup.add(screencastFilename);
+        settings.bind('screencast-filename-template', screencastFilename, 'text', Gio.SettingsBindFlags.DEFAULT);
+
+        const screencastFilenameRevertButton = new Gtk.Button({
+            icon_name: 'edit-undo-symbolic',
+            valign: Gtk.Align.CENTER,
+            tooltip_text: _('Reset to default'),
+        });
+        screencastFilenameRevertButton.add_css_class('flat');
+        screencastFilenameRevertButton.connect('clicked', () => {
+            const defaultValue = settings.get_default_value('screencast-filename-template').deepUnpack();
+            settings.set_string('screencast-filename-template', defaultValue);
+        });
+        screencastFilename.add_suffix(screencastFilenameRevertButton);
+
+        // Quick Screenshot Group
+        const screenshotGroup = new Adw.PreferencesGroup({
+            title: _('Quick Screenshot'),
+            description: _('Configure quick screenshot button behavior'),
+        });
+        capturePage.add(screenshotGroup);
+
+        const screenshotEnabledRow = new Adw.SwitchRow({
+            title: _('Enable Screenshot Button'),
+            subtitle: _('Show the quick screenshot button in the overlay'),
+        });
+        screenshotGroup.add(screenshotEnabledRow);
+        settings.bind('screenshot-enabled', screenshotEnabledRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
+        const screenshotFlashRow = new Adw.SwitchRow({
+            title: _('Screen Flash'),
+            subtitle: _('Flash the captured monitor when taking a screenshot'),
+        });
+        screenshotGroup.add(screenshotFlashRow);
+        settings.bind('screenshot-flash', screenshotFlashRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
+        const screenshotSoundRow = new Adw.SwitchRow({
+            title: _('Shutter Sound'),
+            subtitle: _('Play a camera shutter sound when taking a screenshot'),
+        });
+        screenshotGroup.add(screenshotSoundRow);
+        settings.bind('screenshot-sound', screenshotSoundRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
+        const screenshotNotifyRow = new Adw.SwitchRow({
+            title: _('Show Notification'),
+            subtitle: _('Show a native GNOME notification when screenshot is saved'),
+        });
+        screenshotGroup.add(screenshotNotifyRow);
+        settings.bind('screenshot-notify', screenshotNotifyRow, 'active', Gio.SettingsBindFlags.DEFAULT);
+
+        const screenshotFilepath = new Adw.EntryRow({
+            title: _('Save Directory (empty = system Screenshots folder)'),
+        });
+        screenshotGroup.add(screenshotFilepath);
+        settings.bind('screenshot-filepath', screenshotFilepath, 'text', Gio.SettingsBindFlags.DEFAULT);
+        addFolderChooserAndReset(screenshotFilepath, 'screenshot-filepath', 'screenshot');
+
+        const screenshotFilename = new Adw.EntryRow({
+            title: _('Filename Template'),
+        });
+        screenshotGroup.add(screenshotFilename);
+        settings.bind('screenshot-filename-template', screenshotFilename, 'text', Gio.SettingsBindFlags.DEFAULT);
+
+        const screenshotFilenameRevertButton = new Gtk.Button({
+            icon_name: 'edit-undo-symbolic',
+            valign: Gtk.Align.CENTER,
+            tooltip_text: _('Reset to default'),
+        });
+        screenshotFilenameRevertButton.add_css_class('flat');
+        screenshotFilenameRevertButton.connect('clicked', () => {
+            const defaultValue = settings.get_default_value('screenshot-filename-template').deepUnpack();
+            settings.set_string('screenshot-filename-template', defaultValue);
+        });
+        screenshotFilename.add_suffix(screenshotFilenameRevertButton);
     }
 }

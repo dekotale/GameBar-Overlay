@@ -1,60 +1,46 @@
 /*-Addons styles-*/
 
-/* Screnncast Styles */
-
+/*Screencast & Screenshot styles*/
 .gamebar-screencast-layout-container {
     background: rgb(41, 41, 41);
-    border-radius: 50%;
+    border-radius: 44px;
     padding: 12px;
 }
 
-.gamebar-screencast-record-button {
+.gamebar-screencast-record-button,
+.gamebar-screencast-snapshot-button {
     min-width: 64px;
     min-height: 64px;
     border-radius: 32px;
     padding: 0px;
     margin: 0px;
-/*     padding: 12px; */
-/*     background: linear-gradient(135deg, rgba(220, 53, 69, 0.9), rgba(185, 28, 28, 0.9)); */
-
-
-/*     transition-duration: 200ms; */
-/*     animation: 3s linear 1s infinite alternate blink; */
-/*     animation-name: blink; */
-/*     animation-duration: 3s; */
-/*     animation-timing-function: linear; */
-/*     animation-delay: 1s; */
-/*     animation-iteration-count: infinite; */
-/*     animation-direction: alternate; */
+    color: white;
 }
 
-/* @keyframes blink { */
-/*     0% { */
-/*         background-color: transparent; */
-/*     } */
-/*     100% { */
-/*         background-color: radial-gradient(red, rgba(0,0,0,0)); */
-/*         background-color: red; */
-/*     } */
-/* } */
-
-.gamebar-screencast-record-button:hover {
-/*     background: linear-gradient(135deg, rgba(240, 82, 82, 0.95), rgba(210, 40, 40, 0.95)); */
+.gamebar-screencast-record-button:hover,
+.gamebar-screencast-snapshot-button:hover {
     background: rgb(61, 61, 61);
-/*     background: linear-gradient(#e66465, #9198e5); */
-/*     border: 2px solid rgba(240, 82, 82, 0.6); */
-/*     box-shadow: 0 0 16px rgba(220, 53, 69, 0.4); */
+}
+
+.gamebar-screencast-record-button.recording {
+    background: rgba(192, 28, 40, 0.85);
+}
+
+.gamebar-screencast-record-button.recording:hover {
+    background: rgba(224, 27, 36, 0.95);
 }
 
 .gamebar-screencast-record-button:active {
     background: linear-gradient(135deg, rgba(185, 28, 28, 1), rgba(139, 0, 0, 1));
-/*     border: 2px solid rgba(185, 28, 28, 0.8); */
 }
 
-.gamebar-screencast-record-icon {
+.gamebar-screencast-snapshot-button:active {
+    background: rgb(90, 90, 90);
 }
 
-
+.gamebar-capture-flash {
+    background-color: white;
+}
 
 /*Clock styles*/
 .gamebar-time {
