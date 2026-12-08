@@ -32,9 +32,9 @@
     </key>
 
     <key name="cpu-temperature-unit" type="s">
-        <default>'C'</default>
-        <summary>System Monitor temperature unit</summary>
-        <description>Select the temperature unit for the System Monitor addon (C for Celsius, F for Fahrenheit)</description>
+      <default>'C'</default>
+      <summary>System Monitor temperature unit</summary>
+      <description>Select the temperature unit for the System Monitor addon (C for Celsius, F for Fahrenheit)</description>
     </key>
 
     <key name="gpu-monitoring" type="b">
@@ -44,9 +44,9 @@
     </key>
 
     <key name="gpu-device" type="s">
-        <default>'card0'</default>
-        <summary>Default GPU device</summary>
-        <description>Select the default GPU device to be monitored</description>
+      <default>'card0'</default>
+      <summary>Default GPU device</summary>
+      <description>Select the default GPU device to be monitored</description>
     </key>
 
     <key name="sound-icon-type" type="s">
@@ -137,6 +137,114 @@
       <default>'g'</default>
       <summary>Key</summary>
       <description>key</description>
+    </key>
+
+    <key name="screencast-enabled" type="b">
+      <default>true</default>
+      <summary>Enable screencast button</summary>
+      <description>Show the screen recording button in the overlay</description>
+    </key>
+
+    <key name="screencast-position" type="s">
+      <default>'Bottom Center'</default>
+      <summary>Position for the capture panel in the overlay</summary>
+      <description>Set the position for the screencast and screenshot panel in the overlay</description>
+    </key>
+
+    <key name="capture-monitor" type="s">
+      <default>'overlay'</default>
+      <summary>Monitor to capture or record</summary>
+      <description>Select whether to capture the monitor where the overlay opened, the primary monitor, or a specific monitor</description>
+    </key>
+
+    <key name="screencast-filepath" type="s">
+      <default>''</default>
+      <summary>Directory where recorded videos will be saved</summary>
+      <description>Directory where recorded videos will be saved. Empty uses GNOME's localized Screencasts directory inside XDG_VIDEOS_DIR.</description>
+    </key>
+
+    <key name="screencast-filename-template" type="s">
+      <default>'GameBar_%d_%t'</default>
+      <summary>Filename template for recorded videos</summary>
+      <description>Filename template used for recorded videos. Use %d for the current date and %t for the current time.</description>
+    </key>
+
+    <key name="screencast-framerate" type="i">
+      <default>60</default>
+      <summary>Screencast framerate</summary>
+      <description>Target frames per second for screen recordings</description>
+    </key>
+
+    <key name="screencast-draw-cursor" type="b">
+      <default>false</default>
+      <summary>Show cursor in screencasts</summary>
+      <description>Include the mouse cursor in recorded videos</description>
+    </key>
+
+    <key name="screencast-hide-overlay" type="b">
+      <default>true</default>
+      <summary>Hide overlay when starting recording</summary>
+      <description>Immediately hide the overlay when starting a screen recording</description>
+    </key>
+
+    <key name="screencast-record-system-audio" type="b">
+      <default>true</default>
+      <summary>Record system audio</summary>
+      <description>Include desktop audio output in screencast recordings</description>
+    </key>
+
+    <key name="screencast-record-microphone" type="b">
+      <default>false</default>
+      <summary>Record microphone</summary>
+      <description>Include microphone input in screencast recordings</description>
+    </key>
+
+    <key name="screencast-microphone-device" type="s">
+      <default>''</default>
+      <summary>Microphone device to record</summary>
+      <description>Audio source name to record. Empty uses the GNOME default microphone.</description>
+    </key>
+
+    <key name="screencast-notify" type="b">
+      <default>true</default>
+      <summary>Notify when recording finishes</summary>
+      <description>Show a native notification when a screencast finishes</description>
+    </key>
+
+    <key name="screenshot-enabled" type="b">
+      <default>true</default>
+      <summary>Enable quick screenshot button</summary>
+      <description>Show the quick screenshot button in the overlay</description>
+    </key>
+
+    <key name="screenshot-filepath" type="s">
+      <default>''</default>
+      <summary>Directory where screenshots will be saved</summary>
+      <description>Directory where screenshots will be saved. Empty uses GNOME's localized Screenshots directory inside XDG_PICTURES_DIR.</description>
+    </key>
+
+    <key name="screenshot-filename-template" type="s">
+      <default>'GameBar_%d_%t'</default>
+      <summary>Filename template for screenshots</summary>
+      <description>Filename template used for screenshots. Use %d for the current date and %t for the current time.</description>
+    </key>
+
+    <key name="screenshot-flash" type="b">
+      <default>true</default>
+      <summary>Flash screen on screenshot</summary>
+      <description>Flash the captured monitor when taking a screenshot</description>
+    </key>
+
+    <key name="screenshot-sound" type="b">
+      <default>true</default>
+      <summary>Play shutter sound on screenshot</summary>
+      <description>Play a sound effect when taking a screenshot</description>
+    </key>
+
+    <key name="screenshot-notify" type="b">
+      <default>true</default>
+      <summary>Notify on screenshot</summary>
+      <description>Show a native notification when a screenshot is saved</description>
     </key>
   </schema>
 </schemalist>

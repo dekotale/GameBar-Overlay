@@ -1,4 +1,8 @@
 import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+import Gettext from 'gettext';
+
+const shellGettext = Gettext.domain('gnome-shell').gettext.bind(Gettext.domain('gnome-shell'));
 
 let padding_setting = 50;
 
@@ -152,7 +156,7 @@ const getGpuModel = (drm_id) => {
     if (hwdata === null) {
         return "Unknown (" + getGpuDriver(drm_id) + ")";
     }
-    
+
     let foundVendor = false;
     for (const line of hwdata.split("\n")) {
         if (line.startsWith('#')) continue;
@@ -179,4 +183,64 @@ const celsiusToFahrenheit = (celsius) => {
     return (celsius * 9/5) + 32;
 };
 
-export { getPositionStyle, set_padding_setting, readFile, listDir, findCpuHwmon, findFirstHwmon, getGpuDriver, listGpus, getGpuModel, celsiusToFahrenheit };
+const getDefaultMediaDir = (type = 'screencast') => {
+    if (type === 'screenshot') {
+        const picturesDir = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_PICTURES) || GLib.get_home_dir();
+        return GLib.build_filenamev([picturesDir, shellGettext('Screenshots')]);
+    }
+    const videosDir = GLib.get_user_special_dir(GLib.UserDirectory.DIRECTORY_VIDEOS) || GLib.get_home_dir();
+    return GLib.build_filenamev([videosDir, shellGettext('Screencasts')]);
+};
+
+const resolvePath = (userInputPath, defaultType = 'screencast') => {
+    let path = userInputPath ? userInputPath.trim() : '';
+
+    if (!path) {
+        return getDefaultMediaDir(defaultType);
+    }
+
+    path = path.replace(/\$\{([^}]+)\}/g, (match, varName) => {
+        return GLib.getenv(varName) || match;
+    });
+    path = path.replace(/\$([A-Za-z_][A-Za-z0-9_]*)/g, (match, varName) => {
+        return GLib.getenv(varName) || match;
+    });
+
+    if (path === '~') {
+        path = GLib.get_home_dir();
+    } else if (path.startsWith('~/')) {
+        path = GLib.build_filenamev([GLib.get_home_dir(), path.slice(2)]);
+    } else if (!GLib.path_is_absolute(path)) {
+        const specialDir = defaultType === 'screenshot'
+            ? GLib.UserDirectory.DIRECTORY_PICTURES
+            : GLib.UserDirectory.DIRECTORY_VIDEOS;
+        const baseDir = GLib.get_user_special_dir(specialDir) || GLib.get_home_dir();
+        path = GLib.build_filenamev([baseDir, path]);
+    }
+
+    return path;
+};
+
+const expandFilenameTemplate = (template, dateTime = GLib.DateTime.new_now_local()) => {
+    const raw = template ? template.trim() : '';
+    const base = raw || 'GameBar_%d_%t';
+    const dateStr = dateTime.format('%Y-%m-%d');
+    const timeStr = dateTime.format('%H-%M-%S');
+    return base.replace(/%d/g, dateStr).replace(/%t/g, timeStr);
+};
+
+export {
+    getPositionStyle,
+    set_padding_setting,
+    readFile,
+    listDir,
+    findCpuHwmon,
+    findFirstHwmon,
+    getGpuDriver,
+    listGpus,
+    getGpuModel,
+    celsiusToFahrenheit,
+    getDefaultMediaDir,
+    resolvePath,
+    expandFilenameTemplate,
+};
